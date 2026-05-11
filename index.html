@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ViewTube</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f0f0f;
+    --bg2: #1a1a1a;
+    --bg3: #272727;
+    --bg4: #3d3d3d;
+    --text: #f1f1f1;
+    --text2: #aaaaaa;
+    --text3: #717171;
+    --accent: #ff0000;
+    --accent2: #cc0000;
+    --border: #3d3d3d;
+    --hover: #272727;
+    --chip-bg: #272727;
+    --chip-active: #f1f1f1;
+    --chip-active-text: #0f0f0f;
+    --sidebar-w: 240px;
+    --navbar-h: 56px;
+  }
+
+  body {
+    font-family: 'Roboto', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NAVBAR ── */
+  .navbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    height: var(--navbar-h);
+    background: var(--bg);
+    display: flex; align-items: center;
+    padding: 0 16px;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-left { display: flex; align-items: center; gap: 16px; min-width: 200px; }
+
+  .hamburger {
+    background: none; border: none; cursor: pointer;
+    color: var(--text); padding: 8px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .hamburger:hover { background: var(--bg3); }
+  .hamburger svg { width: 24px; height: 24px; }
+
+  .logo { display: flex; align-items: center; gap: 2px; text-decoration: none; }
+  .logo-icon { color: var(--accent); }
+  .logo-icon svg { width: 36px; height: 25px; }
+  .logo-text { font-size: 20px; font-weight: 700; color: var(--text); letter-spacing: -0.5px; }
+  .logo-sub { font-size: 10px; color: var(--text3); margin-top: 6px; margin-left: 1px; }
+
+  .nav-center { flex: 1; display: flex; align-items: center; gap: 8px; max-width: 720px; margin: 0 auto; }
+
+  .search-wrap {
+    flex: 1; display: flex; height: 40px;
+    border: 1px solid var(--border); border-radius: 40px 0 0 40px; overflow: hidden;
+  }
+  .search-wrap:focus-within { border-color: #1c8fff; }
+
+  .search-input {
+    flex: 1; background: var(--bg2); border: none; outline: none;
+    padding: 0 16px; font-size: 16px; color: var(--text);
+    font-family: 'Roboto', sans-serif;
+  }
+  .search-input::placeholder { color: var(--text3); }
+
+  .search-btn {
+    width: 64px; background: var(--bg3); border: none; border-left: 1px solid var(--border);
+    cursor: pointer; color: var(--text); display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .search-btn:hover { background: var(--bg4); }
+  .search-btn svg { width: 20px; height: 20px; }
+
+  .mic-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: var(--bg3); border: none; cursor: pointer; color: var(--text);
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .mic-btn:hover { background: var(--bg4); }
+  .mic-btn svg { width: 20px; height: 20px; }
+
+  .nav-right { display: flex; align-items: center; gap: 8px; min-width: 200px; justify-content: flex-end; }
+
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: none; border: none; cursor: pointer; color: var(--text);
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s; position: relative;
+  }
+  .icon-btn:hover { background: var(--bg3); }
+  .icon-btn svg { width: 22px; height: 22px; }
+
+  .notif-badge {
+    position: absolute; top: 4px; right: 4px;
+    background: var(--accent); color: #fff; font-size: 10px; font-weight: 700;
+    border-radius: 10px; min-width: 16px; height: 16px;
+    display: flex; align-items: center; justify-content: center; padding: 0 3px;
+  }
+
+  .signin-btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 20px;
+    border: 1px solid #3d6b95; background: none; cursor: pointer;
+    color: #1c8fff; font-size: 14px; font-weight: 500; font-family: 'Roboto', sans-serif;
+    transition: background 0.2s;
+  }
+  .signin-btn:hover { background: rgba(28,143,255,0.1); }
+  .signin-btn svg { width: 20px; height: 20px; }
+
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 600; color: #fff; cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    position: fixed; top: var(--navbar-h); left: 0; bottom: 0;
+    width: var(--sidebar-w); z-index: 50;
+    background: var(--bg);
+    overflow-y: auto; padding: 12px 0;
+    transition: transform 0.2s;
+    scrollbar-width: none;
+  }
+  .sidebar::-webkit-scrollbar { display: none; }
+  .sidebar.collapsed { transform: translateX(calc(-1 * var(--sidebar-w))); }
+
+  .sidebar-section { margin-bottom: 8px; }
+  .sidebar-divider { border-top: 1px solid var(--border); margin: 12px 0; }
+  .sidebar-label {
+    font-size: 14px; font-weight: 500; color: var(--text);
+    padding: 4px 24px 8px; letter-spacing: 0.01em;
+  }
+
+  .sidebar-item {
+    display: flex; align-items: center; gap: 24px;
+    padding: 0 24px; height: 40px; cursor: pointer;
+    border-radius: 10px; margin: 0 8px;
+    transition: background 0.15s; color: var(--text);
+    font-size: 14px; font-weight: 400; text-decoration: none;
+  }
+  .sidebar-item:hover { background: var(--bg3); }
+  .sidebar-item.active { background: var(--bg3); font-weight: 500; }
+  .sidebar-item svg { width: 20px; height: 20px; flex-shrink: 0; }
+  .sidebar-item span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ── MAIN ── */
+  .main {
+    margin-top: var(--navbar-h);
+    margin-left: var(--sidebar-w);
+    transition: margin-left 0.2s;
+  }
+  .main.expanded { margin-left: 0; }
+
+  /* ── CHIPS ── */
+  .chips-bar {
+    position: sticky; top: var(--navbar-h); z-index: 40;
+    background: var(--bg);
+    padding: 12px 24px;
+    display: flex; gap: 8px; overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid transparent;
+  }
+  .chips-bar::-webkit-scrollbar { display: none; }
+
+  .chip {
+    padding: 6px 12px; border-radius: 8px;
+    background: var(--chip-bg); color: var(--text);
+    font-size: 14px; font-weight: 500; white-space: nowrap;
+    cursor: pointer; border: none; font-family: 'Roboto', sans-serif;
+    transition: background 0.15s;
+    flex-shrink: 0;
+  }
+  .chip:hover { background: var(--bg4); }
+  .chip.active { background: var(--chip-active); color: var(--chip-active-text); }
+
+  /* ── VIDEO GRID ── */
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px 12px;
+    padding: 16px 24px 48px;
+  }
+
+  .video-card { cursor: pointer; }
+  .video-card:hover .thumb-overlay { opacity: 1; }
+
+  .thumb-wrap {
+    position: relative; width: 100%;
+    padding-bottom: 56.25%; border-radius: 12px; overflow: hidden;
+    background: var(--bg3);
+  }
+  .thumb-img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; transition: transform 0.3s;
+  }
+  .video-card:hover .thumb-img { transform: scale(1.03); }
+
+  .thumb-overlay {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,0.3);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity 0.2s;
+  }
+  .thumb-overlay svg { width: 56px; height: 56px; color: #fff; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.6)); }
+
+  .duration {
+    position: absolute; bottom: 6px; right: 8px;
+    background: rgba(0,0,0,0.85); color: #fff;
+    font-size: 12px; font-weight: 500; padding: 2px 4px; border-radius: 4px;
+  }
+
+  .live-badge {
+    position: absolute; bottom: 6px; right: 8px;
+    background: var(--accent); color: #fff;
+    font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px;
+    letter-spacing: 0.5px;
+  }
+
+  .video-info { display: flex; gap: 12px; padding: 10px 4px 4px; }
+  .channel-avatar {
+    width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+    overflow: hidden; background: var(--bg3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700;
+  }
+  .channel-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+  .video-meta { flex: 1; min-width: 0; }
+  .video-title {
+    font-size: 14px; font-weight: 500; line-height: 1.4;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden; margin-bottom: 4px; color: var(--text);
+  }
+  .channel-name { font-size: 13px; color: var(--text2); margin-bottom: 2px; display: flex; align-items: center; gap: 4px; }
+  .verified { color: var(--text3); }
+  .verified svg { width: 14px; height: 14px; }
+  .video-stats { font-size: 13px; color: var(--text2); }
+
+  .menu-btn {
+    align-self: flex-start; background: none; border: none; cursor: pointer;
+    color: var(--text2); padding: 4px; border-radius: 50%;
+    opacity: 0; transition: opacity 0.2s, background 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .video-card:hover .menu-btn { opacity: 1; }
+  .menu-btn:hover { background: var(--bg3); }
+  .menu-btn svg { width: 20px; height: 20px; }
+
+  /* Shorts section */
+  .shorts-section { padding: 16px 24px; }
+  .section-header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .section-title { font-size: 18px; font-weight: 600; }
+  .section-icon { color: var(--accent); }
+  .section-icon svg { width: 24px; height: 24px; }
+
+  .shorts-grid { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .shorts-grid::-webkit-scrollbar { display: none; }
+
+  .short-card { flex-shrink: 0; width: 160px; cursor: pointer; }
+  .short-thumb {
+    width: 160px; height: 284px; border-radius: 12px; overflow: hidden;
+    background: var(--bg3); position: relative;
+  }
+  .short-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+  .short-card:hover .short-thumb img { transform: scale(1.04); }
+  .short-title { font-size: 13px; font-weight: 500; padding: 6px 4px 2px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .short-views { font-size: 12px; color: var(--text2); padding: 0 4px; }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .sidebar { transform: translateX(calc(-1 * var(--sidebar-w))); }
+    .sidebar.mobile-open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .video-grid { grid-template-columns: 1fr; padding: 12px; }
+    .nav-center { display: none; }
+    .logo-text { font-size: 17px; }
+  }
+
+  /* Scrollbar global */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #555; }
+</style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav class="navbar">
+  <div class="nav-left">
+    <button class="hamburger" id="hamburgerBtn" aria-label="Toggle sidebar">
+      <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="5" width="18" height="2" rx="1"/><rect x="3" y="11" width="18" height="2" rx="1"/><rect x="3" y="17" width="18" height="2" rx="1"/></svg>
+    </button>
+    <a class="logo" href="#">
+      <span class="logo-icon">
+        <svg viewBox="0 0 90 63" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="90" height="63" rx="14" fill="#FF0000"/>
+          <path d="M36 20L62 31.5L36 43V20Z" fill="white"/>
+        </svg>
+      </span>
+      <span class="logo-text">ViewTube</span>
+      <span class="logo-sub">ID</span>
+    </a>
+  </div>
+
+  <div class="nav-center">
+    <div class="search-wrap">
+      <input class="search-input" type="text" placeholder="Cari" id="searchInput"/>
+      <button class="search-btn" aria-label="Cari">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <button class="mic-btn" aria-label="Cari dengan suara">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a4 4 0 0 1 4 4v6a4 4 0 0 1-8 0V5a4 4 0 0 1 4-4zm-6 9a6 6 0 0 0 12 0M12 17v4M9 21h6"/><path d="M12 1a4 4 0 0 1 4 4v6a4 4 0 0 1-8 0V5a4 4 0 0 1 4-4z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
+  <div class="nav-right">
+    <button class="icon-btn" aria-label="Buat video">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10l4.553-2.276A1 1 0 0121 8.723v6.554a1 1 0 01-1.447.894L15 14"/><rect x="2" y="6" width="13" height="12" rx="2"/></svg>
+    </button>
+    <button class="icon-btn" aria-label="Notifikasi">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span class="notif-badge">9+</span>
+    </button>
+    <div class="avatar">A</div>
+  </div>
+</nav>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-section">
+    <a class="sidebar-item active" href="#">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      <span>Beranda</span>
+    </a>
+    <a class="sidebar-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <span>Jelajahi</span>
+    </a>
+    <a class="sidebar-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+      <span>Shorts</span>
+    </a>
+    <a class="sidebar-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>Langganan</span>
+    </a>
+  </div>
+
+  <div class="sidebar-divider"></div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Kamu</div>
+    <a class="sidebar-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Channel kamu</span>
+    </a>
+    <a class="sidebar-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      <span>Riwayat</span>
+    </a>
+    <a class="sidebar-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <span>Video kamu</span>
+    </a>
+    <a class="sidebar-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <span>Disukai</span>
+    </a>
+    <a class="sidebar-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      <span>Tononton nanti</span>
+    </a>
+  </div>
+
+  <div class="sidebar-divider"></div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Jelajahi</div>
+    <a class="sidebar-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span>Trending</span>
+    </a>
+    <a class="sidebar-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <span>Musik</span>
+    </a>
+    <a class="sidebar-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+      <span>Film</span>
+    </a>
+    <a class="sidebar-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      <span>Belanja</span>
+    </a>
+    <a class="sidebar-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+      <span>Gaming</span>
+    </a>
+    <a class="sidebar-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      <span>Berita</span>
+    </a>
+    <a class="sidebar-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      <span>Olahraga</span>
+    </a>
+  </div>
+
+  <div class="sidebar-divider"></div>
+
+  <div class="sidebar-section">
+    <a class="sidebar-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>
+      <span>Siaran Langsung</span>
+    </a>
+  </div>
+
+  <div class="sidebar-divider"></div>
+
+  <div class="sidebar-section">
+    <a class="sidebar-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M20 12a8 8 0 01-8 8m8-8a8 8 0 00-8-8m8 8H4m8 8a8 8 0 01-8-8m8 8V4m-8 8a8 8 0 018-8"/></svg>
+      <span>Setelan</span>
+    </a>
+    <a class="sidebar-item" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span>Bantuan</span>
+    </a>
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<main class="main" id="mainContent">
+
+  <!-- CHIPS -->
+  <div class="chips-bar">
+    <button class="chip active" onclick="filterChip(this, 'semua')">Semua</button>
+    <button class="chip" onclick="filterChip(this, 'Musik')">Musik</button>
+    <button class="chip" onclick="filterChip(this, 'Gaming')">Gaming</button>
+    <button class="chip" onclick="filterChip(this, 'Teknologi')">Teknologi</button>
+    <button class="chip" onclick="filterChip(this, 'Olahraga')">Olahraga</button>
+    <button class="chip" onclick="filterChip(this, 'Memasak')">Memasak</button>
+    <button class="chip" onclick="filterChip(this, 'Berita')">Berita</button>
+    <button class="chip" onclick="filterChip(this, 'Film')">Film</button>
+    <button class="chip" onclick="filterChip(this, 'Humor')">Humor</button>
+    <button class="chip" onclick="filterChip(this, 'Edukasi')">Edukasi</button>
+    <button class="chip" onclick="filterChip(this, 'Otomotif')">Otomotif</button>
+    <button class="chip" onclick="filterChip(this, 'Travel')">Travel</button>
+  </div>
+
+  <!-- SHORTS -->
+  <div class="shorts-section" id="shortsSection">
+    <div class="section-header">
+      <span class="section-icon">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 3H6a1 1 0 00-.8 1.6L9 10H5a1 1 0 00-.8 1.6l10 13a1 1 0 001.6-1.2L12.5 17H19a1 1 0 00.8-1.6L16 10h3a1 1 0 00.8-1.6l-1-4A1 1 0 0018 3z"/></svg>
+      </span>
+      <span class="section-title">Shorts</span>
+    </div>
+    <div class="shorts-grid" id="shortsGrid"></div>
+  </div>
+
+  <!-- VIDEO GRID -->
+  <div class="video-grid" id="videoGrid"></div>
+</main>
+
+<script>
+const COLORS = ['#6c3483','#1a5276','#117a65','#784212','#1f618d','#7d6608','#4a235a','#0e6655'];
+const getColor = i => COLORS[i % COLORS.length];
+
+const SHORTS_DATA = [
+  { title: 'Tutorial Coding Python dalam 60 detik', views: '2.1 Jt', color: '#4a235a', emoji: '🐍' },
+  { title: 'Resep Ayam Geprek viral 2025', views: '890 Rb', color: '#784212', emoji: '🍗' },
+  { title: 'Drift mobil di sirkuit nasional!', views: '4.5 Jt', color: '#1a5276', emoji: '🏎️' },
+  { title: 'Dance challenge lagi trending nih', views: '12 Jt', color: '#117a65', emoji: '💃' },
+  { title: 'Kucing nyanyi lebih merdu dari manusia', views: '7.3 Jt', color: '#7d6608', emoji: '🐱' },
+  { title: 'Tips foto kece pakai HP biasa', views: '1.6 Jt', color: '#1f618d', emoji: '📸' },
+  { title: 'Belajar Bahasa Jepang 1 menit!', views: '3.2 Jt', color: '#6c3483', emoji: '🇯🇵' },
+  { title: 'Gym workout yang hasilnya nyata', views: '5.1 Jt', color: '#0e6655', emoji: '💪' },
+];
+
+const VIDEOS_DATA = [
+  { title: 'Cara Membuat Aplikasi Android Dari Nol — Tutorial Lengkap untuk Pemula 2025', channel: 'Budi Dev', subs: '1.2 Jt', views: '543 Rb tayangan', age: '2 hari lalu', duration: '32:15', category: 'Teknologi', verified: true, color: '#1a5276', emoji: '📱' },
+  { title: 'VLOG Jalan-jalan ke Bali — Wisata Tersembunyi yang Belum Banyak Orang Tahu', channel: 'Traveler Nusantara', subs: '890 Rb', views: '1.2 Jt tayangan', age: '5 hari lalu', duration: '18:42', category: 'Travel', verified: true, color: '#117a65', emoji: '🌴' },
+  { title: 'Cara Masak Rendang yang Enak dan Empuk | Resep Asli Minang', channel: 'Dapur Mak Siti', subs: '2.1 Jt', views: '3.4 Jt tayangan', age: '1 minggu lalu', duration: '24:10', category: 'Memasak', verified: false, color: '#784212', emoji: '🍲' },
+  { title: 'Review iPhone 17 Pro Max — Apakah Worth It di 2025?', channel: 'GadgetIndo', subs: '4.5 Jt', views: '2.1 Jt tayangan', age: '3 hari lalu', duration: '15:27', category: 'Teknologi', verified: true, color: '#6c3483', emoji: '📲' },
+  { title: 'Persib vs Persija — Final Liga 1 2025 SERU BANGET!', channel: 'Bola Nusantara TV', subs: '3.2 Jt', views: '8.9 Jt tayangan', age: '1 hari lalu', duration: '1:45:30', category: 'Olahraga', verified: true, color: '#1f618d', emoji: '⚽' },
+  { title: 'Top 10 Lagu Hits Indonesia 2025 — Yang Lagi Viral!', channel: 'Musik ID', subs: '5.6 Jt', views: '12 Jt tayangan', age: '4 hari lalu', duration: '45:00', category: 'Musik', verified: true, color: '#7d6608', emoji: '🎵' },
+  { title: 'Ngakak! Standup Comedy Terbaru — Jokes Tentang Kehidupan Kantoran', channel: 'Komedi Anak Bangsa', subs: '1.8 Jt', views: '4.7 Jt tayangan', age: '6 hari lalu', duration: '28:55', category: 'Humor', verified: false, color: '#0e6655', emoji: '😂' },
+  { title: 'Rahasia Belajar Efektif — Tips dari Mahasiswa Terbaik UI', channel: 'Belajar Cerdas', subs: '780 Rb', views: '890 Rb tayangan', age: '2 minggu lalu', duration: '22:30', category: 'Edukasi', verified: true, color: '#4a235a', emoji: '📚' },
+  { title: 'Modifikasi Motor Matic Jadi Keren — Budget Minim Hasil Maksimal', channel: 'Otomotif Gaul', subs: '620 Rb', views: '1.5 Jt tayangan', age: '3 minggu lalu', duration: '20:14', category: 'Otomotif', verified: false, color: '#117a65', emoji: '🏍️' },
+  { title: 'GTA VI Indonesia — Kalau Setting-nya Jakarta!', channel: 'Gaming Nusantara', subs: '3.1 Jt', views: '5.6 Jt tayangan', age: '1 minggu lalu', duration: '35:48', category: 'Gaming', verified: true, color: '#1a5276', emoji: '🎮' },
+  { title: 'Kondisi Ekonomi Indonesia 2025 — Analisis Mendalam', channel: 'Berita Bisnis ID', subs: '2.4 Jt', views: '2.3 Jt tayangan', age: '12 jam lalu', duration: '19:22', category: 'Berita', verified: true, color: '#784212', emoji: '📰' },
+  { title: 'Film Pendek Indonesia Terbaik 2025 — Bikin Nangis!', channel: 'Sinema Nusantara', subs: '990 Rb', views: '6.7 Jt tayangan', age: '5 hari lalu', duration: '42:00', category: 'Film', verified: true, color: '#6c3483', emoji: '🎬' },
+  { title: 'Tutorial Adobe Photoshop Lengkap — Dari Pemula ke Pro', channel: 'Desain Kreatif', subs: '456 Rb', views: '710 Rb tayangan', age: '1 bulan lalu', duration: '1:12:35', category: 'Teknologi', verified: false, color: '#7d6608', emoji: '🎨' },
+  { title: 'Street Food Jakarta Terlezat — Makan Seharian di Blok M!', channel: 'Kuliner Jalanan', subs: '1.1 Jt', views: '3.2 Jt tayangan', age: '2 minggu lalu', duration: '26:40', category: 'Memasak', verified: true, color: '#0e6655', emoji: '🍜' },
+  { title: 'Workout Rumahan Tanpa Alat — Hasil Nyata dalam 30 Hari!', channel: 'Fitnes Indonesia', subs: '2.7 Jt', views: '7.1 Jt tayangan', age: '3 hari lalu', duration: '31:20', category: 'Olahraga', verified: true, color: '#1f618d', emoji: '🏋️' },
+  { title: 'Cara Investasi Saham untuk Pemula 2025 — Strategi Anti-Rugi', channel: 'Investasi Cerdas', subs: '3.8 Jt', views: '4.4 Jt tayangan', age: '5 hari lalu', duration: '27:55', category: 'Edukasi', verified: true, color: '#4a235a', emoji: '📈' },
+];
+
+let currentFilter = 'semua';
+
+function buildThumbnail(emoji, color, duration, isLive) {
+  return `<div style="position:absolute;inset:0;background:${color};display:flex;align-items:center;justify-content:center;font-size:64px;">${emoji}</div>`;
+}
+
+function renderShorts() {
+  const grid = document.getElementById('shortsGrid');
+  grid.innerHTML = SHORTS_DATA.map(s => `
+    <div class="short-card">
+      <div class="short-thumb">
+        <div style="position:absolute;inset:0;background:${s.color};display:flex;align-items:center;justify-content:center;font-size:56px;">${s.emoji}</div>
+      </div>
+      <div class="short-title">${s.title}</div>
+      <div class="short-views">${s.views} tayangan</div>
+    </div>
+  `).join('');
+}
+
+function renderVideos(filter) {
+  const grid = document.getElementById('videoGrid');
+  const shorts = document.getElementById('shortsSection');
+  const filtered = filter === 'semua' ? VIDEOS_DATA : VIDEOS_DATA.filter(v => v.category === filter);
+  shorts.style.display = (filter === 'semua') ? '' : 'none';
+
+  grid.innerHTML = filtered.map((v, i) => `
+    <div class="video-card" onclick="openVideo('${v.title}')">
+      <div class="thumb-wrap">
+        ${buildThumbnail(v.emoji, v.color, v.duration)}
+        <div class="thumb-overlay">
+          <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+        <span class="duration">${v.duration}</span>
+      </div>
+      <div class="video-info">
+        <div class="channel-avatar" style="background:${v.color};color:#fff;">${v.channel.charAt(0)}</div>
+        <div class="video-meta">
+          <div class="video-title">${v.title}</div>
+          <div class="channel-name">
+            ${v.channel}
+            ${v.verified ? `<span class="verified"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>` : ''}
+          </div>
+          <div class="video-stats">${v.views} • ${v.age}</div>
+        </div>
+        <button class="menu-btn" onclick="event.stopPropagation()" aria-label="Opsi lainnya">
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterChip(el, category) {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter = category;
+  renderVideos(category);
+}
+
+function openVideo(title) {
+  alert('▶ Memutar: ' + title);
+}
+
+// Sidebar toggle
+let sidebarOpen = true;
+document.getElementById('hamburgerBtn').addEventListener('click', () => {
+  const sidebar = document.getElementById('sidebar');
+  const main = document.getElementById('mainContent');
+  sidebarOpen = !sidebarOpen;
+  sidebar.classList.toggle('collapsed', !sidebarOpen);
+  main.classList.toggle('expanded', !sidebarOpen);
+});
+
+// Search
+document.getElementById('searchInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.value.trim()) {
+    const q = e.target.value.trim().toLowerCase();
+    const filtered = VIDEOS_DATA.filter(v =>
+      v.title.toLowerCase().includes(q) ||
+      v.channel.toLowerCase().includes(q) ||
+      v.category.toLowerCase().includes(q)
+    );
+    document.getElementById('shortsSection').style.display = 'none';
+    const grid = document.getElementById('videoGrid');
+    if (filtered.length === 0) {
+      grid.innerHTML = '<div style="padding:40px 0;text-align:center;color:#aaa;font-size:16px;grid-column:1/-1;">Tidak ada video ditemukan untuk "<strong style=\'color:#f1f1f1\'>' + e.target.value + '</strong>"</div>';
+    } else {
+      currentFilter = 'semua';
+      renderVideos('semua');
+    }
+  }
+});
+
+renderShorts();
+renderVideos('semua');
+</script>
+</body>
+</html>
